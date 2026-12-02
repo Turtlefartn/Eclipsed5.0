@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Who Knows? · DRAFT</title>
+<link rel="stylesheet" href="./assets/style.css"></head>
+<body><div class="draft-banner" style="background:#7a1f1f;color:#fdf6e8;text-align:center;font:600 13px/1.5 system-ui,sans-serif;letter-spacing:.12em;padding:8px 12px">DRAFT — THIS PAGE IS A DRAFT FOR REVIEW. NOT FINAL TEXT.</div>
+<header class="site"><div class="site-inner"><a class="brand" href="./index.html">Journey to the End of the Universe</a><nav class="main" aria-label="Site"><a href="./index.html">Home</a><a href="./who-knows.html" aria-current="page">6.0 · Who Knows?</a><details class="nav-drop" name="sitemenu"><summary>5.0 · Main Quests</summary><div class="nav-drop-menu"><a href="./project-84.html">Project 84</a><a href="./omega42.html">Omega 42</a><a href="./plan-42.html">Plan 42</a><a href="./prime-42.html">Prime 42</a><a href="./proclamation-of-claim.html">Proclamation of Claim</a><a href="./hear-ts-project-84-work-boats.html">HEAR-TS — Project 84 Work Boats</a><a href="./arctic-lanes.html">The Arctic</a><a href="./floating-skyports.html">Floating Skyports</a><a href="./remote-nature.html">Remote Nature</a><a href="./capped-volcano.html">Volcano</a><a href="./space-racing.html">Space Racing</a><a href="./putting-the-fires-out.html">Putting the Fires Out</a></div></details><a href="https://turtlefartn.github.io/Eclipsed4.0/">4.0 · Side Quests</a><details class="nav-drop" name="sitemenu"><summary>Versions</summary><div class="nav-drop-menu"><a href="./eclipsed-3.html">3.0 · Land Based Developments</a><a href="./eclipsed-2.html">2.0 · Governor Run</a><a href="./eclipsed-1.html">1.0 · World of Warcraft</a></div></details></nav></div></header>
+<main class="wrap site-main">
+
+
+
+
+<div aria-hidden="true" class="progress"><i></i></div>
+<details class="top-toc">
+<summary>Table of contents</summary>
+<ol id="top-toc-list"></ol>
+</details>
+<div class="layout">
+<aside>
+<p class="eyebrow">Astrophysics notes · 2026</p>
+<h1>Who Knows?</h1>
+<p class="meta">Notes on the deep future, the far edge, and the long way out. While waiting for a world I would want to raise my kids in...</p>
+<nav aria-label="Contents" id="sidebar-toc"></nav>
+</aside>
+<main>
+<article><p><a href="./who-knows.html">&larr; 6.0 &middot; Who Knows? &mdash; all chapters</a></p>
+<section class="chapter" id="humans-titanic">
+<h2>Humans = Titanic (added 2026-10-07)</h2>
+<blockquote>
+<p>“Humans = Titanic.”</p>
+<p>“An unsinkable ship.”</p>
+<p>“They're still having fancy parties while it's about to snap in half.”</p>
+<p>“Iceberg already hit, they just didn't notice. Too busy partying.”</p>
+<p>On the Doomsday Clock (85 seconds): “Set to 1 second, the actual number.”</p>
+<p>“Lifeboat is abandoned, not enough money.”</p>
+<cite>— Matthew</cite>
+</blockquote>
+</section></article>
+</main>
+</div>
+
+
+
+</main>
+<footer class="site"><div class="site-inner"><div class="donate-block"><p class="contact-line">Contact: <a href="mailto:nahasmatthewj@gmail.com">nahasmatthewj@gmail.com</a></p></div>Journey to the End of the Universe &middot; Matthew Joseph Nahas &middot; Hosted on GitHub Pages &middot; <a href="./index.html">All pages</a></div></footer>
+
+<script>
+(function(){
+  var headings=Array.prototype.slice.call(document.querySelectorAll('article .chapter > h2:not([data-toc-skip])'));
+  var used={};
+  function slugify(text){
+    var base=text.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'section';
+    var slug=base;
+    var i=2;
+    while(used[slug]||document.getElementById(slug)){slug=base+'-'+i++;}
+    used[slug]=true;
+    return slug;
+  }
+  headings.forEach(function(heading){
+    var section=heading.closest('.chapter');
+    var target=section&&section.id?section:heading;
+    if(!target.id){target.id=slugify(heading.textContent.trim());}
+    else{used[target.id]=true;}
+  });
+
+  var topList=document.getElementById('top-toc-list');
+  var sideNav=document.getElementById('sidebar-toc');
+  headings.forEach(function(heading,index){
+    var section=heading.closest('.chapter');
+    var id=(section&&section.id)||heading.id;
+    var text=heading.textContent.trim();
+
+    var item=document.createElement('li');
+    var topLink=document.createElement('a');
+    topLink.href='#'+id;
+    topLink.textContent=text;
+    item.appendChild(topLink);
+    topList.appendChild(item);
+
+    var sideLink=document.createElement('a');
+    sideLink.href='#'+id;
+    var number=document.createElement('span');
+    number.textContent=String(index+1).padStart(2,'0');
+    sideLink.appendChild(number);
+    sideLink.appendChild(document.createTextNode(text));
+    sideNav.appendChild(sideLink);
+  });
+
+  var bar=document.querySelector('.progress i');
+  function update(){
+    var d=document.documentElement;
+    var max=d.scrollHeight-d.clientHeight;
+    bar.style.width=(max>0?(d.scrollTop/max)*100:0)+'%';
+  }
+  document.addEventListener('scroll',update,{passive:true}); update();
+
+  
+})();
+</script>
+</body></html>
