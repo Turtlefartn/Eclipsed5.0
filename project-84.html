@@ -724,6 +724,136 @@ body { padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-botto
         </div>
       </div>
     </section>
+<section id="napkin-math">
+  <div class="wrap">
+    <div class="section-head">
+      <div><div class="section-number">03A / Napkin math</div><h2>Slide it. The numbers follow.</h2></div>
+      <p class="lead">No hard numbers here either. Total capsules = anchors × capsules per anchor — drag any one of the three and another absorbs it: fewer anchors, more capsules at each; more capsules, more anchors. Bigger anchor fleets come out cheaper per capsule.</p>
+    </div>
+    <style>
+      #napkin-math .p84n-row{margin:13px 0}
+      #napkin-math .p84n-row label{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);margin-bottom:6px}
+      #napkin-math .p84n-row label b{color:var(--ink);font-size:14px;text-align:right}
+      #napkin-math input[type=range]{width:100%;accent-color:var(--accent)}
+      #napkin-math .p84n-master{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px 4px;margin-top:8px}
+      #napkin-math .p84n-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:16px}
+      #napkin-math .p84n-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+      #napkin-math .p84n-card .k{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+      #napkin-math .p84n-card .v{font-size:19px;font-weight:700;margin-top:2px;color:var(--ink)}
+      #napkin-math .p84n-sep{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 0 2px}
+      #napkin-math .p84n-note{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.5}
+    </style>
+    <div class="p84n-master">
+      <div class="p84n-row"><label><span><b>MASTER — whole network, smaller ↔ bigger</b></span><b id="p84n-m-v"></b></label>
+      <input type="range" id="p84n-m" min="0" max="1000" step="1"></div>
+    </div>
+    <div class="p84n-sep">The linked three</div>
+    <div class="p84n-row"><label><span>Total capsules (adds or removes anchors)</span><b id="p84n-total-v"></b></label>
+    <input type="range" id="p84n-total" min="0" max="1000" step="1"></div>
+    <div class="p84n-row"><label><span>Anchors (capsules per anchor adjusts to fit)</span><b id="p84n-anchors-v"></b></label>
+    <input type="range" id="p84n-anchors" min="0" max="1000" step="1"></div>
+    <div class="p84n-row"><label><span>Capsules per anchor (anchor count adjusts to fit)</span><b id="p84n-cpa-v"></b></label>
+    <input type="range" id="p84n-cpa" min="0" max="1000" step="1"></div>
+    <div class="p84n-sep">People &amp; costs</div>
+    <div class="p84n-row"><label><span>People per anchor</span><b id="p84n-ppa-v"></b></label>
+    <input type="range" id="p84n-ppa" min="0" max="1000" step="1"></div>
+    <div class="p84n-row"><label><span>Build style — lean on what exists ↔ everything from scratch</span><b id="p84n-style-v"></b></label>
+    <input type="range" id="p84n-style" min="0" max="100" step="1"></div>
+    <div class="p84n-row"><label><span>Scale discount — how much cheaper per capsule as anchor fleets grow</span><b id="p84n-k-v"></b></label>
+    <input type="range" id="p84n-k" min="0.5" max="1.3" step="0.01"></div>
+    <div class="p84n-out">
+      <div class="p84n-card"><div class="k">Total capsules</div><div class="v" id="p84n-o-caps"></div></div>
+      <div class="p84n-card"><div class="k">Total people</div><div class="v" id="p84n-o-people"></div></div>
+      <div class="p84n-card"><div class="k">Lifeboat ceiling</div><div class="v" id="p84n-o-ceil"></div></div>
+      <div class="p84n-card"><div class="k">Total build</div><div class="v" id="p84n-o-build"></div></div>
+      <div class="p84n-card"><div class="k">Build per capsule</div><div class="v" id="p84n-o-bpc"></div></div>
+      <div class="p84n-card"><div class="k">Build per anchor</div><div class="v" id="p84n-o-bpa"></div></div>
+    </div>
+    <p class="p84n-note">The dial starts on the page as written: the anchor count and fleet size from the stats above, people per anchor mid-range of the page's own band. The build is priced off the fundraiser-list Fermi for the fleet — the low end leans on what already exists, the high end builds everything from scratch. The lifeboat ceiling uses the page's emergency shelter figure per capsule. The scale discount is an exponent: at the starting setting, an anchor fleet eighteen times bigger costs a bit over half as much per capsule.</p>
+  </div>
+  <script>
+  (function(){
+    var A0 = 37, CPA0 = 13000000/37, CAP0 = 13000000, PPA0 = 67500;
+    var C_LO = 115000, C_HI = 538000, SHELTER = 128;
+    var CAP_MIN = 100000, CAP_MAX = 1000000000, A_MIN = 1, A_MAX = 500;
+    var CPA_MIN = 1000, CPA_MAX = 5000000, PPA_MIN = 10000, PPA_MAX = 500000;
+    var S = {anchors:37, cpa:13000000/37, ppa:67500, style:50, k:0.7};
+    function $(id){ return document.getElementById(id); }
+    function fmt$(n){ if(n>=1e12) return "$"+(n/1e12).toFixed(2)+"T"; if(n>=1e9) return "$"+(n/1e9).toFixed(1)+"B"; if(n>=1e6) return "$"+(n/1e6).toFixed(1)+"M"; if(n>=1e3) return "$"+(n/1e3).toFixed(1)+"K"; return "$"+Math.round(n).toLocaleString(); }
+    function fmtN(n){ if(n>=1e9) return (n/1e9).toFixed(2)+"B"; if(n>=1e6) return (n/1e6).toFixed(1)+"M"; if(n>=1e3) return (n/1e3).toFixed(1)+"K"; return ""+Math.round(n); }
+    function clamp(v,a,b){ return Math.min(b, Math.max(a, v)); }
+    function baseCap(){ return C_LO + (C_HI-C_LO)*(S.style/100); }
+    function capCost(cpa){ return baseCap()*Math.pow(cpa/CPA0, S.k); }
+    function logPos(v, lo, hi){ return Math.round((Math.log10(clamp(v,lo,hi))-Math.log10(lo))/(Math.log10(hi)-Math.log10(lo))*1000); }
+    function posLog(pos, lo, hi){ return Math.pow(10, Math.log10(lo) + (pos/1000)*(Math.log10(hi)-Math.log10(lo))); }
+    function render(){
+      var caps = S.anchors * S.cpa;
+      var impl = caps/CAP0;
+      $('p84n-m').value = clamp(Math.round((Math.log10(Math.max(impl,0.01))+2)/4*1000),0,1000);
+      $('p84n-m-v').textContent = (impl<0.995 ? impl.toFixed(2) : impl.toFixed(1)) + "× the page as written";
+      $('p84n-total').value = logPos(caps, CAP_MIN, CAP_MAX);
+      $('p84n-anchors').value = logPos(S.anchors, A_MIN, A_MAX);
+      $('p84n-cpa').value = logPos(S.cpa, CPA_MIN, CPA_MAX);
+      $('p84n-ppa').value = logPos(S.ppa, PPA_MIN, PPA_MAX);
+      $('p84n-style').value = S.style;
+      $('p84n-k').value = S.k;
+      $('p84n-total-v').textContent = fmtN(caps);
+      $('p84n-anchors-v').textContent = S.anchors.toLocaleString();
+      $('p84n-cpa-v').textContent = fmtN(S.cpa);
+      $('p84n-ppa-v').textContent = fmtN(S.ppa);
+      $('p84n-style-v').textContent = S.style<34 ? "Leveraged" : (S.style>66 ? "From scratch" : "Mixed "+S.style+"%");
+      $('p84n-k-v').textContent = Number(S.k).toFixed(2) + (S.k<1 ? " — bigger is cheaper per capsule" : (S.k>1 ? " — bigger costs more per capsule" : " — size changes nothing per capsule"));
+      var per = capCost(S.cpa);
+      $('p84n-o-caps').textContent = fmtN(caps);
+      $('p84n-o-people').textContent = fmtN(S.anchors * S.ppa);
+      $('p84n-o-ceil').textContent = fmtN(caps * SHELTER);
+      $('p84n-o-build').textContent = fmt$(per * caps);
+      $('p84n-o-bpc').textContent = fmt$(per);
+      $('p84n-o-bpa').textContent = fmt$(per * S.cpa);
+    }
+    $('p84n-m').addEventListener('input', function(e){
+      var m = Math.pow(10, (parseInt(e.target.value,10)/1000)*4 - 2);
+      var root = Math.sqrt(m);
+      S.cpa = clamp(CPA0*root, CPA_MIN, CPA_MAX);
+      S.anchors = clamp(Math.round(A0*root), A_MIN, A_MAX);
+      render();
+    });
+    $('p84n-total').addEventListener('input', function(e){
+      var nt = posLog(parseInt(e.target.value,10), CAP_MIN, CAP_MAX);
+      S.anchors = clamp(Math.round(nt / S.cpa), A_MIN, A_MAX);
+      if (S.anchors*S.cpa < nt*0.9 || S.anchors*S.cpa > nt*1.1) {
+        S.cpa = clamp(nt / S.anchors, CPA_MIN, CPA_MAX);
+      }
+      render();
+    });
+    $('p84n-anchors').addEventListener('input', function(e){
+      var caps = S.anchors * S.cpa;
+      S.anchors = clamp(Math.round(posLog(parseInt(e.target.value,10), A_MIN, A_MAX)), A_MIN, A_MAX);
+      S.cpa = clamp(caps / S.anchors, CPA_MIN, CPA_MAX);
+      render();
+    });
+    $('p84n-cpa').addEventListener('input', function(e){
+      var caps = S.anchors * S.cpa;
+      S.cpa = clamp(posLog(parseInt(e.target.value,10), CPA_MIN, CPA_MAX), CPA_MIN, CPA_MAX);
+      S.anchors = clamp(Math.round(caps / S.cpa), A_MIN, A_MAX);
+      render();
+    });
+    $('p84n-ppa').addEventListener('input', function(e){
+      S.ppa = clamp(Math.round(posLog(parseInt(e.target.value,10), PPA_MIN, PPA_MAX)/100)*100, PPA_MIN, PPA_MAX);
+      render();
+    });
+    function bind(id, key, num){
+      $(id).addEventListener('input', function(e){
+        S[key] = num ? parseFloat(e.target.value) : parseInt(e.target.value,10);
+        render();
+      });
+    }
+    bind('p84n-style','style',false); bind('p84n-k','k',true);
+    render();
+  })();
+  </script>
+</section>
+
 
     <section class="roadmap" id="roadmap">
       <div class="wrap">
